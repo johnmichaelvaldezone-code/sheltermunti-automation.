@@ -1,0 +1,26 @@
+name: ShelterMunti auto-alerts and push
+
+on:
+  schedule:
+    # About every 10 minutes (avoids the busy top of the hour)
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_dispatch: {}   # lets you press "Run workflow" to test
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: automation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        run: npm install --omit=dev --no-audit --no-fund
+      - name: Run automation
+        run: node run.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
